@@ -12,6 +12,32 @@ const nextConfig: NextConfig = {
       },
     },
   },
+    async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/academy",
+          destination: "http://localhost:3001/academy/job-switch",
+        },
+        {
+          source: "/academy/:path*",
+          destination: "http://localhost:3001/academy/:path*",
+        },
+        {
+          source: "/workr-static/:path*",
+          destination: "http://localhost:3002/:path*",
+        },
+        {
+          source: "/",
+          destination: "http://localhost:3002/dashboard",
+        },
+        {
+          source: "/:path*",
+          destination: "http://localhost:3002/:path*",
+        },
+      ],
+    };
+  },
 };
 
 export default nextConfig;
