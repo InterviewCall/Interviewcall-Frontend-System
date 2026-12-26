@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
-const WORKR_URL = process.env.WORKR_URL || "http://localhost:3002";
-const INTERVIEWCALL_URL = process.env.INTERVIEWCALL_URL || "http://localhost:3001";
-  
+const INTERVIEWCALL_URL =
+  process.env.INTERVIEWCALL_URL || "http://localhost:3001";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -27,18 +26,6 @@ const nextConfig: NextConfig = {
         {
           source: "/academy/:path*",
           destination: `${INTERVIEWCALL_URL}/academy/:path*`,
-        },
-        {
-          source: "/workr-static/:path*",
-          destination: `${WORKR_URL}/:path*`,
-        },
-        {
-          source: "/",
-          destination: `${WORKR_URL}/dashboard`,
-        },
-        {
-          source: "/:path*",
-          destination: `${WORKR_URL}/:path*`,
         },
       ],
     };

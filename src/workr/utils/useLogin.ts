@@ -1,0 +1,40 @@
+import { setAuthJwtToken } from "@/workr/features/authJwtToken/authJwtTokenSlice";
+import { userServiceApi } from "@/workr/lib/axios.config";
+import { LogInFormSchema } from "@/workr/schema/logIn.validator";
+import { useMutation } from "@tanstack/react-query";
+import axios from "axios";
+import { useDispatch } from "react-redux";
+import { toast } from "sonner";
+import z from "zod";
+
+type FormValues = z.infer<typeof LogInFormSchema>;
+
+const useLogin = () =>{
+  const dispatch = useDispatch();
+
+  return useMutation({
+    mutationFn: async (logInData: FormValues) => {
+      try {
+        const response = await userServiceApi.post("/auth/login", logInData);
+        return response.data;
+      } catch (error) {
+        throw error;
+      }
+    },
+    onError: (error) => {
+      if (axios.isAxiosError(error)) {
+        toast.error(error.response?.data?.message || "Error while logging you in");
+      } else {
+        toast.error("Error occured while logging in");
+      }
+    },
+    onSuccess: (data) => {
+      toast.success("Logged in successfully");
+      const jwtToken = data.data;
+      localStorage.setItem("AuthJwtToken", String(jwtToken));
+      dispatch(setAuthJwtToken(jwtToken));
+    },
+  });
+}
+
+export default useLogin;
