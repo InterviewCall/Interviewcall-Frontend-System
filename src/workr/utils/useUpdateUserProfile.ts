@@ -1,0 +1,59 @@
+import { UserProfileFormValues } from "@/workr/components/me/UserProfileForm";
+import { userServiceApi } from "@/workr/lib/axios.config";
+import { useMutation } from "@tanstack/react-query";
+import axios from "axios";
+import { toast } from "sonner";
+
+const useUpdateUserProfile = () => {
+  return useMutation({
+    mutationFn: async ({
+      authJwtToken,
+      id,
+      userProfileData,
+    }: {
+      authJwtToken: string | null;
+      id: string;
+      userProfileData: UserProfileFormValues;
+    }) => {
+      const payload = {
+        ...userProfileData,
+        yearsOfExperience: userProfileData.yearsOfExperience
+          ? Number.isNaN(Number(userProfileData.yearsOfExperience))
+            ? 0
+            : Number(userProfileData.yearsOfExperience)
+          : undefined, // don’t send null/0 unless required
+
+        linkedinUrl: userProfileData.linkedinUrl || undefined,
+
+        currentLocationId: userProfileData.currentLocationId
+          ? Number.isNaN(Number(userProfileData.currentLocationId))
+            ? 0
+            : Number(userProfileData.currentLocationId)
+          : undefined,
+
+        currentCompany: userProfileData.currentCompany || null,
+      };
+
+
+      // send to API
+      await userServiceApi.put(`/users/update-profile/${id}`, payload, {
+        headers: {
+          Authorization: `${authJwtToken}`,
+        },
+      });
+    },
+    onSuccess: () => {
+      toast.success("Profile updated successfully");
+    },
+
+    onError: (error) => {
+      if (axios.isAxiosError(error)) {
+        toast.error(error.response?.data?.message || "Error updating profile");
+      } else {
+        toast.error("Error updating profile");
+      }
+    },
+  });
+};
+
+export default useUpdateUserProfile;
