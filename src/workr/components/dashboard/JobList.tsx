@@ -1,0 +1,41 @@
+"use client";
+// import useGetJobs from "@/workr/utils/useGetJobs";
+import JobCard from "../JobCard";
+import useGetJobPagination from "@/workr/utils/useGetJobsPagination";
+import TripleDotLoader from "../TripleDotLoader";
+import { useAppSelector } from "@/workr/lib/hooks";
+
+export default function JobList() {
+  const jwtToken = useAppSelector((state) => {
+    return state.authJwtToken.value;
+  });
+  const page = useAppSelector((state) => state.jobPageNumber.value);
+  const { data, isPending } = useGetJobPagination(jwtToken, page, 12);
+
+  return (
+    <div className="component-dashboard-JobList w-full flex flex-wrap items-stretch justify-center-safe my-2  gap-6 gap-y-3.5">
+      {isPending && (
+        <TripleDotLoader className="w-full h-full flex items-center justify-center" />
+      )}
+      {data?.map((job) => {
+        return (
+          <JobCard
+            key={job.id}
+            id={job.id}
+            img={job.company.logo}
+            title={job.jobTitle.title}
+            company={job.company.name}
+            employmentType={job.employmentType.name}
+            city={job.city}
+            country={job.country}
+            minPay={job.salary_min}
+            maxPay={job.salary_max}
+            applyLink={job.apply_link}
+            created_at={job.created_at}
+            className="component-dashboard-JobList sm:w-[30%]"
+          />
+        );
+      })}
+    </div>
+  );
+}
